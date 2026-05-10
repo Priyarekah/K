@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Happy Mother's Day 💖</title>
+<title>For You ❤️</title>
 
 <style>
 :root{
@@ -187,7 +187,9 @@ button:active{ transform:translateY(1px) scale(0.99); }
   border-radius:26px;
   overflow:hidden;
   box-shadow:0 30px 90px rgba(0,0,0,0.35);
-  background: url("photos/gift.jpg") center/cover no-repeat;
+
+  background: url("photos/gift.jpg") center center / contain no-repeat;
+  background-color:transparent;
 }
 
 /* dark overlay for text readability */
@@ -224,23 +226,27 @@ button:active{ transform:translateY(1px) scale(0.99); }
   display:flex;
   flex-direction:column;
   align-items:center;
-  justify-content:center;
+  justify-content:flex-end; /* pushes everything to bottom */
   text-align:center;
-  padding:24px;
+  padding-bottom:40px;
   color:white;
 }
-
 .modalTitle{
-  font-size:56px;
-  line-height:1.05;
-  margin:0 0 10px;
-  text-shadow:0 10px 28px rgba(0,0,0,0.35);
+  position:absolute;
+  bottom:90px;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  z-index:20;
 }
 
 .modalSub{
-  font-size:24px;
-  margin:0 0 16px;
-  text-shadow:0 10px 28px rgba(0,0,0,0.35);
+  position:absolute;
+  bottom:45px;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  z-index:20;
 }
 
 /* ===== PRESENT ===== */
@@ -396,12 +402,12 @@ body.celebrate { animation: shake 0.6s ease; }
 <div class="bg-wash"></div>
 
 <div class="card">
-  <h1>Happy Mother’s Day 💐</h1>
-<p>Thank you for your endless love and care 💖</p>
+  <h1>Hey You ❤️</h1>
+  <p>I made something special for us ✨</p>
 
   <div class="buttons" id="btnRow">
-    <button id="yesBtn" class="locked">Open Surprise 🎁</button>
-    <button id="noBtn">Later 😌</button>
+    <button id="yesBtn" class="locked">Open ❤️</button>
+    <button id="noBtn">Not Yet 🙈</button>
   </div>
 
   <div class="prompt" id="prompt">Preparing your surprise… 💐</div>
@@ -413,17 +419,15 @@ body.celebrate { animation: shake 0.6s ease; }
     <button class="close" id="close">✕</button>
 
     <div class="modalContent">
-      <h2 class="modalTitle" id="modalTitle">Happy Mother’s Day 💖</h2>
-<p class="modalSub" id="modalSub">Thank you for always being there for me 🌸</p>
-
+      <h2 class="modalTitle" id="modalTitle">You & Me ❤️</h2>
+      <p class="modalSub" id="modalSub">My favorite person outside family ✨</p>
       <div class="present" id="present">
         <div class="bow">🎀</div>
         <div class="lid"></div>
         <div class="box"></div>
 
         <div class="reveal" aria-hidden="true">
-          <div class="teddy">🌸🧸</div>
-          <div class="flowers">💐💖</div>
+          <div class="flowers">💐</div>
         </div>
       </div>
     </div>
@@ -450,10 +454,8 @@ const photos = [
   "photos/img6.jpg",
   "photos/img7.jpg",
   "photos/img8.jpg",
-  "photos/img9.jpg",
-  "photos/img10.jpg"
+  "photos/img9.jpg"
 
-  
 ];
 
 const bg = document.getElementById("bg");
@@ -493,12 +495,12 @@ setInterval(()=>{
 
 /* Love notes */
 const loveNotes = [
-  "Happy Mother’s Day 💐",
-  "You deserve the world 💖",
-  "Thank you for everything 🌸",
-  "You are deeply loved ✨",
-  "Best mum ever 😌💕",
-  "A special surprise for you 🎁"
+  "You look cute ❤️",
+  "Us✨",
+  "My favorite outside person 💖",
+  "You make me smile everyday 😌",
+  "I like you a lot 🥹",
+  "A surprise for you 🎁"
 ];
 let lastNoteAt = 0;
 document.addEventListener("mousemove", (e) => {
@@ -605,11 +607,11 @@ function animatePhotos(t){
 
 /* Rotating prompt */
 const rotatingPrompts = [
-  "A little surprise for the best mum 💐",
-  "Click to open your Mother’s Day gift 💖",
-  "You deserve all the love today ✨",
-  "Thank you for everything 🌸",
-  "Happy Mother’s Day 💕"
+  "A little surprise for you ❤️",
+  "Open this✨",
+  "Made with love 💖",
+  "You + Me 🥹",
+  "Click the surprise 🎁"
 ];
 let promptIndex = 0;
 setInterval(() => {
@@ -632,7 +634,7 @@ let countdown = 10;
     if (countdown <= 0) {
       yesLocked = false;
       yes.classList.remove("locked");
-      setPrompt("Okay… open your surprise 🎁", 2500);
+      setPrompt("Okay… open ❤️ 🎁", 2500);
       clearInterval(timer);
       return;
     }
@@ -722,10 +724,10 @@ let fakeNoCount = 0;
 no.addEventListener("click", () => {
   fakeNoCount++;
   const msgs = [
-  "Aww come on 😌",
-  "You have to open the surprise 💖",
-  "Mum deserves this gift 💐",
-  "Okay okay… click the surprise button 🎁"
+  "Come onnn 😌",
+  "You know you want to click it ❤️",
+  "I made this for you 🥹",
+  "Okay fine… just open it 🎁"
 ];
   setPrompt(msgs[Math.min(fakeNoCount - 1, msgs.length - 1)], 2200);
   heart(Math.random() * innerWidth, innerHeight, true);
@@ -794,7 +796,7 @@ function playChime(){
 
 /* YES click */
 function triggerYes(){
-  setPrompt("Happy Mother’s Day 💖", 2500);
+  setPrompt("I like you ❤️", 2500);
   overlay.style.display = "flex";
 
   runPresentAnimation();

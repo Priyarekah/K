@@ -4,8 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>For You ❤️</title>
+<link rel="preload" href="fonts/dancing-script-700.woff2" as="font" type="font/woff2" crossorigin>
+
 
 <style>
+/* script font for the writing on the cake (bundled, works offline) */
+@font-face{
+  font-family:"Dancing Script";
+  src:url("fonts/dancing-script-700.woff2") format("woff2");
+  font-weight:700;
+  font-display:swap;
+}
 :root{
   --pink1:#ffe7f1;
   --pink2:#fff7fb;
@@ -20,7 +29,15 @@
 body{
   margin:0;
   min-height:100vh;
-  background: radial-gradient(circle at 20% 20%, var(--pink2), var(--pink1));
+  background:
+    radial-gradient(circle, #ffd23f 0 3px, transparent 4px) 0 0 / 140px 140px,
+    radial-gradient(circle, #ff4f9a 0 3px, transparent 4px) 70px 40px / 170px 170px,
+    radial-gradient(circle, #3ee0c8 0 2.5px, transparent 3.5px) 30px 90px / 120px 120px,
+    radial-gradient(circle, #7aa8ff 0 3px, transparent 4px) 100px 120px / 190px 190px,
+    radial-gradient(circle, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px) 50px 20px / 90px 90px,
+    radial-gradient(ellipse at 50% 0%, #7b2ff7 0%, transparent 60%),
+    linear-gradient(160deg, #2a0b52 0%, #3d1279 45%, #1b0a3d 100%);
+  background-attachment: fixed;
   overflow:hidden;
   color:var(--text);
 }
@@ -29,8 +46,8 @@ body{
 .bg-collage{
   position:fixed;
   inset:0;
-  z-index:0;
-  pointer-events:auto;
+  z-index:2;                 /* above the dark wash so the photos stay bright */
+  pointer-events:none;
 }
 
 .photo{
@@ -39,22 +56,58 @@ body{
   height:190px;
   object-fit:cover;
   border-radius:18px;
-  border:6px solid rgba(255,255,255,0.92);
-  box-shadow:0 20px 60px rgba(0,0,0,0.18);
+  border:6px solid #fff;
+  border-bottom-width:22px; /* polaroid look */
+  border-radius:6px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.45);
   opacity:0.98;
   filter: saturate(1.18) contrast(1.08) brightness(1.03);
   cursor: zoom-in;
+  pointer-events:auto;
   transform: rotate(var(--r));
   will-change: transform, left, top;
+}
+
+.pitchLines{                        /* faint football pitch behind everything */
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  opacity:.16;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 640' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='white' stroke-width='3'%3E%3Crect x='30' y='30' width='940' height='580'/%3E%3Cline x1='500' y1='30' x2='500' y2='610'/%3E%3Ccircle cx='500' cy='320' r='90'/%3E%3Crect x='30' y='170' width='150' height='300'/%3E%3Crect x='30' y='245' width='55' height='150'/%3E%3Crect x='820' y='170' width='150' height='300'/%3E%3Crect x='915' y='245' width='55' height='150'/%3E%3C/g%3E%3Ccircle cx='500' cy='320' r='5' fill='white'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
 .bg-wash{
   position:fixed;
   inset:0;
-  background:rgba(255,255,255,0.18);
+  background:radial-gradient(ellipse at center, rgba(27,10,61,0.25) 30%, rgba(27,10,61,0.55) 100%);
   z-index:1;
   pointer-events:none;
 }
+
+/* ===== BUNTING (party flags) ===== */
+.bunting{
+  position:fixed;
+  left:0; right:0;
+  top:0;
+  height:70px;
+  z-index:3;
+  pointer-events:none;
+  display:flex;
+  justify-content:space-around;
+  padding:0 6px;
+  border-top:3px solid rgba(255,255,255,0.75);
+}
+.bunting.second{ top:-14px; opacity:.85; transform:translateX(24px); }
+.flag{
+  width:38px; height:48px;
+  margin-top:0;
+  clip-path:polygon(0 0, 100% 0, 50% 100%);
+  transform-origin:50% 0;
+  animation: sway 3s ease-in-out infinite alternate;
+  filter: drop-shadow(0 6px 6px rgba(0,0,0,.25));
+}
+@keyframes sway{ from{ transform:rotate(-6deg); } to{ transform:rotate(6deg); } }
 
 /* ===== MAIN CARD ===== */
 .card{
@@ -63,15 +116,24 @@ body{
   width:min(760px,94vw);
   margin:auto;
   margin-top:10vh;
-  background:rgba(255,255,255,0.86);
+  background:#fff;
   border-radius:24px;
-  padding:44px 34px;
+  padding:40px 34px 34px;
   text-align:center;
-  box-shadow:0 25px 60px rgba(0,0,0,0.10);
-  transform:scale(1.06);
+  box-shadow:0 25px 60px rgba(0,0,0,0.30);
 }
 
-h1{ font-size:46px; margin:0 0 12px; }
+h1{
+  font-size:50px;
+  margin:0 0 12px;
+  background:linear-gradient(90deg,#ff3d77,#ff9f1c,#ffd23f,#3ee0c8,#7b5cff,#ff3d77);
+  background-size:200% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation: shimmer 4s linear infinite;
+}
+@keyframes shimmer{ to{ background-position:200% 0; } }
 p{ font-size:18px; margin:0 0 22px; }
 
 .buttons{
@@ -96,8 +158,9 @@ button{
 
 button:active{ transform:translateY(1px) scale(0.99); }
 
+#yesBtn.locked{ opacity:.6; cursor:default; transition:opacity .4s; }
 #yesBtn{
-  background:linear-gradient(135deg,#ff4fa3,#ff7cc8);
+  background:linear-gradient(135deg,#ff3d77,#ff9f1c);
   color:white;
 
   --tx: 0px;
@@ -107,31 +170,20 @@ button:active{ transform:translateY(1px) scale(0.99); }
   will-change: transform;
 }
 
-#yesBtn.locked{
-  opacity:0.75;
-  filter: grayscale(0.1) brightness(0.95);
-}
 
-/* No stays on-screen and drifts */
-#noBtn{
-  background:linear-gradient(135deg,#e9e9ee,#ffffff);
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
+
 
 /* Prompt box */
 .prompt{
-  margin-top:18px;
-  padding:14px;
-  font-size:18px;
-  border-radius:16px;
-  background:rgba(255,79,163,0.08);
-  border:1px dashed rgba(255,79,163,0.3);
+  margin-top:16px;
+  font-size:16px;
+  font-weight:600;
+  color:#7a6a99;
 }
 
 /* ===== HEARTS ===== */
+.heart.party{ z-index:1001; } /* birthday confetti shows above the gift page */
+
 .heart{
   position:absolute;
   font-size:24px;
@@ -152,9 +204,10 @@ button:active{ transform:translateY(1px) scale(0.99); }
   z-index:8;
   padding:10px 12px;
   border-radius:14px;
-  background:rgba(255,255,255,0.92);
-  border:1px solid rgba(255,79,163,0.22);
-  box-shadow:0 12px 30px rgba(0,0,0,0.14);
+  background:#fff;
+  color:#3d1279;
+  border:2px solid #ffd23f;
+  box-shadow:0 12px 30px rgba(0,0,0,0.3);
   font-weight:800;
   font-size:14px;
   pointer-events:none;
@@ -188,16 +241,75 @@ button:active{ transform:translateY(1px) scale(0.99); }
   overflow:hidden;
   box-shadow:0 30px 90px rgba(0,0,0,0.35);
 
-  background: url("photos/gift.jpg") center center / contain no-repeat;
-  background-color:transparent;
+  background:
+    radial-gradient(circle, #ffd23f 0 3px, transparent 4px) 0 0 / 140px 140px,
+    radial-gradient(circle, #ff4f9a 0 3px, transparent 4px) 70px 40px / 170px 170px,
+    radial-gradient(circle, #3ee0c8 0 2.5px, transparent 3.5px) 30px 90px / 120px 120px,
+    radial-gradient(circle, #7aa8ff 0 3px, transparent 4px) 100px 120px / 190px 190px,
+    radial-gradient(circle, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px) 50px 20px / 90px 90px,
+    radial-gradient(ellipse at 50% 100%, rgba(255,61,119,.35), transparent 60%),
+    linear-gradient(170deg, #3d1279 0%, #2a0b52 60%, #1b0a3d 100%);
 }
 
-/* dark overlay for text readability */
-.modal::before{
+/* bunting across the top of the gift page */
+.bunting.inmodal{ position:absolute; z-index:2; }
+
+/* ===== HIS FACE with a party hat ===== */
+.face-badge{
+  --d:110px;
+  position:relative;
+  width:var(--d);
+  height:var(--d);
+  margin:0 auto;
+}
+.face{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  border:5px solid #ffd23f;
+  box-shadow:0 0 0 4px #ff3d77, 0 14px 34px rgba(0,0,0,.35);
+  background:url("photos/img22.jpg") 37.3% 30.2% / auto 1110% no-repeat;
+}
+.party-hat{
+  position:absolute;
+  top:calc(var(--d) * -0.40);
+  left:calc(var(--d) * 0.42);
+  width:calc(var(--d) * 0.42);
+  height:calc(var(--d) * 0.52);
+  transform:rotate(20deg);
+  transform-origin:50% 100%;
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.25));
+}
+.party-hat::before{
   content:"";
   position:absolute;
   inset:0;
-  background: rgba(0,0,0,0.45);
+  clip-path:polygon(50% 0, 100% 100%, 0 100%);
+  background:repeating-linear-gradient(135deg, #ff3d77 0 8px, #ffd23f 8px 16px, #3ee0c8 16px 24px);
+}
+.party-hat::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:calc(var(--d) * -0.06);
+  width:calc(var(--d) * 0.14);
+  height:calc(var(--d) * 0.14);
+  margin-left:calc(var(--d) * -0.07);
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 0 3px #ff3d77;
+}
+.card .face-badge{ margin:30px auto 14px; animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-6px) rotate(3deg); } }
+
+/* on the gift page */
+.modal .face-badge{
+  --d:150px;
+  position:absolute;
+  top:72px;
+  left:50%;
+  margin-left:-75px;
+  z-index:3;
 }
 
 /* close button */
@@ -233,16 +345,24 @@ button:active{ transform:translateY(1px) scale(0.99); }
 }
 .modalTitle{
   position:absolute;
-  bottom:90px;
+  top:240px;
   left:50%;
   transform:translateX(-50%);
   width:100%;
+  margin:0;
+  font-size:clamp(20px, 4.8vw, 46px);
+  white-space:nowrap;
+  text-shadow:0 6px 24px rgba(0,0,0,0.45);
   z-index:20;
 }
 
 .modalSub{
   position:absolute;
-  bottom:45px;
+  top:298px;
+  margin:0;
+  padding:0 20px;
+  font-weight:700;
+  text-shadow:0 4px 16px rgba(0,0,0,0.5);
   left:50%;
   transform:translateX(-50%);
   width:100%;
@@ -257,51 +377,6 @@ button:active{ transform:translateY(1px) scale(0.99); }
   margin-top:8px;
 }
 
-.box{
-  position:absolute;
-  bottom:0;
-  left:50%;
-  transform:translateX(-50%);
-  width:320px;
-  height:160px;
-  background:linear-gradient(135deg,#ff4fa3,#ff9ad6);
-  border-radius:22px;
-  box-shadow: 0 22px 45px rgba(255,79,163,0.25);
-}
-
-.box::before{
-  content:"";
-  position:absolute;
-  left:50%;
-  transform:translateX(-50%);
-  width:58px;
-  height:100%;
-  background:rgba(255,255,255,0.55);
-  border-radius: 16px;
-}
-
-.lid{
-  position:absolute;
-  bottom:130px;
-  left:50%;
-  transform:translateX(-50%);
-  width:360px;
-  height:86px;
-  background:linear-gradient(135deg,#ff2f90,#ff82c7);
-  border-radius:22px;
-  transform-origin:60% 90%;
-  box-shadow: 0 16px 34px rgba(0,0,0,0.14);
-}
-
-.bow{
-  position:absolute;
-  left:50%;
-  bottom:198px;
-  transform:translateX(-50%);
-  font-size:68px;
-  filter: drop-shadow(0 10px 14px rgba(0,0,0,0.12));
-}
-
 .reveal{
   position:absolute;
   left:50%;
@@ -312,49 +387,475 @@ button:active{ transform:translateY(1px) scale(0.99); }
   pointer-events:none;
 }
 
-.teddy, .flowers{
+/* ===== BIRTHDAY CAKE (soccer pitch + hockey rink) ===== */
+.cake{
   position:absolute;
   left:50%;
   bottom:0;
-  font-size:130px;
+  width:300px;
+  height:250px;
   opacity:0;
-  transform:translateX(-50%) translateY(40px) scale(0.9);
-  filter: drop-shadow(0 18px 24px rgba(0,0,0,0.12));
+  transform:translateX(-50%) translateY(50px) scale(0.85);
+  cursor:pointer;
+  z-index:6;
+  filter: drop-shadow(0 20px 26px rgba(0,0,0,0.30));
+}
+.plate{
+  position:absolute;
+  left:0; bottom:0;
+  width:300px; height:18px;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 30%, #ffffff, #e4e4ea);
+}
+.tier{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  border-radius:10px 10px 16px 16px;
+}
+/* ===== CONFETTI CAKE: pastel frosting covered in sprinkles ===== */
+/* bottom tier = realistic soccer pitch (markings drawn in the SVG) */
+.tier.pitch{
+  bottom:9px;
+  width:260px; height:92px;
+  overflow:visible;
+  background:linear-gradient(#2f7d32, #24632a);
+  box-shadow: inset 0 -12px 20px rgba(0,0,0,.28), inset 0 6px 10px rgba(255,255,255,.06);
+}
+.pitchSvg{
+  position:absolute;
+  inset:0;
+  width:100%; height:100%;
+  border-radius:10px 10px 16px 16px;
+  z-index:1;
+}
+.tier .frost{ z-index:2; }
+.pitch .box-l, .pitch .box-r{ display:none; }
+/* top tier */
+.tier.rink{
+  bottom:100px;
+  width:200px; height:84px;
+  background:
+    radial-gradient(ellipse 1.6px 4px at 23px 10px, #ff3d77 95%, transparent) 0 0 / 30px 30px,
+    radial-gradient(circle 2.2px at 24px 33px, #ffd23f 95%, transparent) 0 0 / 42px 42px,
+    radial-gradient(ellipse 4px 1.6px at 27px 23px, #3ee0c8 95%, transparent) 0 0 / 42px 42px,
+    radial-gradient(ellipse 4px 1.6px at 26px 28px, #7b5cff 95%, transparent) 0 0 / 34px 34px,
+    radial-gradient(circle 2.2px at 22px 13px, #ff9f1c 95%, transparent) 0 0 / 30px 30px,
+    radial-gradient(ellipse 1.6px 4px at 25px 32px, #4aa3ff 95%, transparent) 0 0 / 42px 42px,
+    radial-gradient(ellipse 1.6px 4px at 7px 20px, #4cd964 95%, transparent) 0 0 / 30px 30px,
+    radial-gradient(ellipse 4px 1.6px at 28px 14px, #ff3d77 95%, transparent) 0 0 / 34px 34px,
+    radial-gradient(circle 2.2px at 30px 6px, #ffd23f 95%, transparent) 0 0 / 42px 42px,
+    radial-gradient(ellipse 1.6px 4px at 21px 22px, #3ee0c8 95%, transparent) 0 0 / 30px 30px,
+    radial-gradient(circle 2.2px at 26px 15px, #7b5cff 95%, transparent) 0 0 / 38px 38px,
+    radial-gradient(ellipse 4px 1.6px at 33px 8px, #ff9f1c 95%, transparent) 0 0 / 42px 42px,
+    linear-gradient(#fff8e6, #ffe9b8);
+  box-shadow: inset 0 -8px 14px rgba(180,120,0,.15);
+}
+.rink .faceoff{ display:none; }
+/* frosting with drips */
+.frost{
+  position:absolute;
+  top:-7px; left:-4px; right:-4px;
+  height:18px;
+  background:
+    radial-gradient(ellipse 4px 1.6px at 19px 6px, #ff3d77 95%, transparent) 0 0 / 26px 26px,
+    radial-gradient(circle 2.2px at 26px 13px, #ffd23f 95%, transparent) 0 0 / 30px 30px,
+    radial-gradient(ellipse 1.6px 4px at 25px 18px, #3ee0c8 95%, transparent) 0 0 / 30px 30px,
+    radial-gradient(ellipse 1.6px 4px at 16px 25px, #7b5cff 95%, transparent) 0 0 / 30px 30px,
+    radial-gradient(ellipse 4px 1.6px at 11px 9px, #ff9f1c 95%, transparent) 0 0 / 22px 22px,
+    radial-gradient(ellipse 4px 1.6px at 7px 19px, #4aa3ff 95%, transparent) 0 0 / 30px 30px,
+    radial-gradient(ellipse 4px 1.6px at 16px 8px, #4cd964 95%, transparent) 0 0 / 22px 22px,
+    #fff;
+  border-radius:12px;
+}
+.frost::after{
+  content:"";
+  position:absolute;
+  top:12px; left:6px; right:6px;
+  height:14px;
+  background: radial-gradient(circle at 9px 0, #fff 8px, transparent 9px) 0 0 / 26px 14px repeat-x;
+}
+/* sports toppers sitting on the ledge */
+.topper{
+  position:absolute;
+  bottom:97px;
+  font-size:32px;
+  line-height:1;
+}
+.topper.ball{ left:16px; }
+.topper.stick{ right:14px; }
+/* candles: glossy spiral wax, wick, layered flame and glow */
+.candles{
+  position:absolute;
+  left:50%;
+  bottom:180px;
+  transform:translateX(-50%);
+  display:flex;
+  gap:15px;
+  z-index:4;
+}
+.candles::before{                     /* warm light falling on the cake top */
+  content:"";
+  position:absolute;
+  left:-40px; right:-40px;
+  bottom:-14px;
+  height:40px;
+  border-radius:50%;
+  background:radial-gradient(ellipse, rgba(255,200,90,.45), transparent 70%);
+  pointer-events:none;
+  transition:opacity .4s;
+}
+.cake.out .candles::before{ opacity:0; }
+.candle{
+  --c:#ff3d77;
+  position:relative;
+  width:12px; height:46px;
+  border-radius:3px 3px 2px 2px;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.65) 0 20%, rgba(255,255,255,0) 40%, rgba(0,0,0,.22) 100%),
+    repeating-linear-gradient(155deg, #fff 0 5px, var(--c) 5px 10px);
+  box-shadow:0 3px 4px rgba(0,0,0,.25);
+}
+.candle:nth-child(2){ --c:#ffb400; }
+.candle:nth-child(3){ --c:#18c3a8; }
+.candle:nth-child(4){ --c:#7b5cff; }
+.candle:nth-child(5){ --c:#2f8cff; }
+.candle::before{                      /* melted wax pooling on top */
+  content:"";
+  position:absolute;
+  top:-3px; left:-1px; right:-1px;
+  height:7px;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 40%, #fff, #f1e6d8);
+}
+.candle::after{                       /* wick */
+  content:"";
+  position:absolute;
+  left:50%;
+  top:-9px;
+  width:2px; height:8px;
+  margin-left:-1px;
+  border-radius:1px;
+  background:linear-gradient(#111, #444);
+}
+.flame{
+  position:absolute;
+  left:50%;
+  bottom:50px;
+  width:14px; height:28px;
+  margin-left:-7px;
+  border-radius:50% 50% 50% 50% / 66% 66% 34% 34%;
+  background:
+    radial-gradient(ellipse 30% 22% at 50% 86%, rgba(80,140,255,.9), transparent 100%),
+    radial-gradient(ellipse 40% 45% at 50% 70%, #fffdf0 0%, #fff3a8 45%, transparent 100%),
+    radial-gradient(ellipse 60% 70% at 50% 65%, #ffcf3f 0%, #ff8a1e 70%, rgba(255,80,0,0) 100%);
+  box-shadow:
+    0 0 12px 4px rgba(255,190,70,.65),
+    0 -6px 30px 10px rgba(255,150,40,.28);
+  transform-origin:50% 100%;
+  animation:flicker 1.1s ease-in-out infinite;
+  mix-blend-mode:screen;
+}
+.candle:nth-child(2) .flame{ animation-duration:1.3s; animation-delay:-.4s; }
+.candle:nth-child(3) .flame{ animation-duration:.95s; animation-delay:-.2s; }
+.candle:nth-child(4) .flame{ animation-duration:1.25s; animation-delay:-.7s; }
+.candle:nth-child(5) .flame{ animation-duration:1.05s; animation-delay:-.5s; }
+@keyframes flicker{
+  0%  { transform:scale(1, 1)       rotate(-2deg); }
+  20% { transform:scale(.92, 1.08)  rotate(2deg)  translateX(.5px); }
+  40% { transform:scale(1.05, .95)  rotate(-1deg); }
+  60% { transform:scale(.95, 1.12)  rotate(3deg)  translateX(-.5px); }
+  80% { transform:scale(1.02, .98)  rotate(-3deg); }
+  100%{ transform:scale(1, 1)       rotate(-2deg); }
+}
+.smoke{
+  position:absolute;
+  left:50%;
+  bottom:52px;
+  width:8px; height:8px;
+  margin-left:-4px;
+  border-radius:50%;
+  background:rgba(225,225,225,.8);
+  opacity:0;
 }
 
-@keyframes lidOpen{
-  0%{ transform:translateX(-50%) rotate(0deg) translateY(0); }
-  100%{ transform:translateX(-50%) rotate(-28deg) translateY(-38px); }
+/* "Happy Bday Kumaresh" piped in cream & gold on a chocolate plaque */
+.cakeText{
+  position:absolute;
+  left:50%;
+  top:15px;
+  transform:translateX(-50%);
+  width:172px;
+  padding:4px 6px 5px;
+  z-index:3;
+  text-align:center;
+  font-family:"Dancing Script", "Segoe Script", cursive;
+  font-weight:700;
+  line-height:1;
+  border-radius:14px;
+  background:linear-gradient(160deg, #6b3a1f 0%, #4a2412 55%, #3a1a0c 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.18),
+    inset 0 -3px 5px rgba(0,0,0,.35),
+    0 0 0 2px #e9c46a,
+    0 4px 8px rgba(60,20,0,.35);
+  pointer-events:none;
 }
-@keyframes lidFallOff{
-  0%{ transform:translateX(-50%) rotate(-28deg) translateY(-38px); opacity:1; }
-  55%{ opacity:1; }
-  100%{ transform:translateX(-50%) rotate(-120deg) translate(120px, 180px); opacity:0; }
+.cakeText span{ font-family:"Dancing Script", "Segoe Script", cursive; font-weight:700; }
+.cakeText .l1{
+  display:block;
+  font-size:21px;
+  color:#fff3df;
+  text-shadow:0 1px 0 rgba(0,0,0,.35);
 }
-@keyframes bowFallOff{
-  0%{ transform:translateX(-50%) translateY(-18px) rotate(-10deg); opacity:1; }
-  60%{ opacity:1; }
-  100%{ transform:translateX(-50%) translate(90px, 200px) rotate(30deg); opacity:0; }
+.cakeText .l2{
+  display:block;
+  font-size:33px;
+  margin-top:-3px;
+  background:linear-gradient(180deg, #fff6c9 0%, #f6d365 40%, #d4a017 75%, #f9e08b 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.45));
 }
-@keyframes boxDisappear{
-  0%{ transform:translateX(-50%) scale(1); opacity:1; filter: blur(0px); }
-  100%{ transform:translateX(-50%) scale(0.86); opacity:0; filter: blur(1px); }
-}
-@keyframes teddyLeft{
-  0%{ opacity:0; transform:translateX(-50%) translateY(40px) scale(0.9); }
-  100%{ opacity:1; transform:translateX(calc(-50% - 85px)) translateY(0) scale(1); }
-}
-@keyframes flowersRight{
-  0%{ opacity:0; transform:translateX(-50%) translateY(40px) scale(0.9); }
-  100%{ opacity:1; transform:translateX(calc(-50% + 85px)) translateY(0) scale(1); }
+.cakeText .l3{
+  display:block;
+  margin-top:0;
+  font-size:15px;
+  color:#ffc2d9;
 }
 
-.present.stage1 .lid{ animation: lidOpen .85s cubic-bezier(.2,.9,.2,1) forwards; }
-.present.stage2 .lid{ animation: lidFallOff .95s cubic-bezier(.2,.9,.2,1) forwards; }
-.present.stage2 .bow{ animation: bowFallOff .95s cubic-bezier(.2,.9,.2,1) forwards; }
-.present.stage3 .box{ animation: boxDisappear 1.1s ease forwards; }
-.present.stage4 .teddy{ animation: teddyLeft .9s cubic-bezier(.2,.9,.2,1) forwards; }
-.present.stage4 .flowers{ animation: flowersRight .9s cubic-bezier(.2,.9,.2,1) forwards; }
+/* Kumaresh cut-out, kicking the ball toward the cake */
+.player{
+  position:absolute;
+  right:3%;
+  bottom:26px;
+  height:min(340px, 46%);
+  z-index:5;
+  opacity:0;
+  --from:120px;
+  transform:translateX(var(--from)) rotate(4deg);
+  filter:drop-shadow(0 16px 18px rgba(0,0,0,.45));
+  pointer-events:none;
+}
+.player.in{ animation:playerIn .9s cubic-bezier(.2,.9,.2,1) forwards; }
+.player.cheer{ animation:playerCheer .5s ease-in-out 3 alternate; opacity:1; transform:none; }
+@keyframes playerIn{
+  0%{ opacity:0; transform:translateX(var(--from)) rotate(4deg); }
+  100%{ opacity:1; transform:translateX(0) rotate(0deg); }
+}
+@keyframes playerCheer{
+  from{ transform:translateY(0); }
+  to  { transform:translateY(-18px); }
+}
+.playerShadow{
+  position:absolute;
+  right:calc(3% + 40px);
+  bottom:18px;
+  width:200px; height:18px;
+  border-radius:50%;
+  background:radial-gradient(ellipse, rgba(0,0,0,.45), transparent 70%);
+  z-index:4;
+  opacity:0;
+  transition:opacity .6s;
+}
+.player.in + .playerShadow, .player.cheer + .playerShadow{ opacity:1; }
+@media(max-width:760px){
+  .player{ height:min(200px, 30%); right:0; }
+  .playerShadow{ width:120px; right:20px; }
+}
+
+.cake.out .flame{ animation:none; opacity:0; transition:opacity .25s; }
+.cake.out .smoke{ animation:smokeUp 1.4s ease-out forwards; }
+@keyframes smokeUp{
+  0%{ opacity:.9; transform:translateY(0) scale(1); }
+  100%{ opacity:0; transform:translateY(-50px) scale(3.2); }
+}
+@keyframes cakeRise{
+  0%{ opacity:0; transform:translateX(-50%) translateY(50px) scale(0.85); }
+  70%{ opacity:1; transform:translateX(-50%) translateY(-8px) scale(1.04); }
+  100%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+}
+
+.present.stage4 .cake{ animation: cakeRise 1s cubic-bezier(.2,.9,.2,1) forwards; }
+
+/* ===== PHOTO SHOW (collage before the cake) ===== */
+.show{
+  position:fixed;
+  inset:0;
+  z-index:998;
+  display:none;
+  overflow:hidden;
+  background:inherit;           /* same party background as the page */
+  background-attachment:fixed;
+}
+.showTitle{
+  position:absolute;
+  top:18px; left:0; right:0;
+  margin:0;
+  text-align:center;
+  font-size:34px;
+  font-weight:800;
+  letter-spacing:.5px;
+  background:linear-gradient(90deg, #fff 0%, #ffd6e8 50%, #fff 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 4px 18px rgba(0,0,0,.45));
+  z-index:50;
+  animation:fadeDown .9s ease both;
+}
+@keyframes fadeDown{ from{ opacity:0; transform:translateY(-12px); } to{ opacity:1; transform:none; } }
+.show{ transition:opacity .7s ease, transform .7s ease; }
+.show.leaving{ opacity:0; transform:scale(1.04); }
+.showStage{ position:absolute; inset:0; }
+.showPic{                           /* white polaroid */
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  background:#fdfcf8;
+  border-radius:4px;
+  box-shadow:0 12px 28px rgba(0,0,0,.4);
+  opacity:0;
+  will-change:transform, opacity;
+  backface-visibility:hidden;
+}
+.showPic img{
+  flex:1;
+  min-height:0;
+  width:100%;
+  display:block;
+  object-fit:cover;
+  object-position:50% 35%;
+  border-radius:2px;
+}
+.showNext{
+  position:absolute;
+  left:50%; bottom:28px;
+  transform:translateX(-50%);
+  z-index:60;
+  display:none;
+  background:linear-gradient(135deg,#ff3d77,#ff9f1c);
+  color:#fff;
+  animation:nextIn .8s ease both, glow 2.4s ease-in-out .8s infinite;
+}
+@keyframes nextIn{ from{ opacity:0; transform:translate(-50%, 14px); } to{ opacity:1; transform:translate(-50%, 0); } }
+@keyframes glow{
+  0%,100%{ box-shadow:0 12px 30px rgba(255,61,119,.35); }
+  50%{ box-shadow:0 12px 44px rgba(255,61,119,.7); }
+}
+/* gift page fades in after the show */
+.overlay.fadeIn{ animation:overlayIn .7s ease both; }
+.show.entering{ animation:overlayIn .7s ease both; }
+.fadingOut{ animation:fadeAway .5s ease forwards !important; pointer-events:none; }
+@keyframes fadeAway{ to{ opacity:0; } }
+.lightbox{ animation:overlayIn .3s ease both; }
+@keyframes overlayIn{ from{ opacity:0; } to{ opacity:1; } }
+.showSkip{
+  position:absolute;
+  top:18px; right:18px;
+  z-index:60;
+  padding:10px 18px;
+  font-size:15px;
+  background:rgba(255,255,255,.85);
+  color:#3d1279;
+}
+
+/* ===== FOOTBALL FILM REEL (after the cake) ===== */
+.reelBtn{
+  position:absolute;
+  right:18px; bottom:18px;
+  z-index:6;
+  padding:12px 20px;
+  font-size:16px;
+  background:linear-gradient(135deg,#ff3d77,#ff9f1c);
+  color:#fff;
+  display:none;
+  animation:popIn .6s cubic-bezier(.2,1.4,.4,1) both, glow 2.4s ease-in-out .6s infinite;
+}
+@keyframes popIn{ from{ opacity:0; transform:scale(.6); } to{ opacity:1; transform:none; } }
+.reel{
+  --fh:min(44vh, 340px);            /* height of one film frame */
+  position:fixed;
+  inset:0;
+  z-index:1001;                     /* above the cake page it fades in over */
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(14px, 3vh, 30px);
+  overflow:hidden;
+  background:inherit;
+  background-attachment:fixed;
+}
+.reel.on{ display:flex; animation:overlayIn .7s ease both; }
+.reelTitle{
+  margin:0;
+  font-family:"Dancing Script", cursive;
+  font-size:clamp(34px, 6vw, 60px);
+  color:#e7c98b;
+  text-shadow:0 4px 18px rgba(0,0,0,.5);
+  animation:fadeDown .9s ease both;
+}
+.reelWindow{
+  width:118vw;                       /* wider than the screen so the tilt has no gaps */
+  transform:rotate(-2.5deg);
+  animation:stripIn 1.1s cubic-bezier(.2,.9,.2,1) both;
+}
+@keyframes stripIn{ from{ opacity:0; transform:rotate(-2.5deg) translateX(30vw); } to{ opacity:1; transform:rotate(-2.5deg); } }
+.filmStrip{
+  --hole:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Crect x='6' y='0' width='16' height='14' rx='3' fill='%23f3ece0'/%3E%3C/svg%3E");
+  display:flex;
+  gap:24px;
+  width:max-content;
+  padding:34px 12px;
+  background-color:#141414;
+  background-image:var(--hole), var(--hole);
+  background-repeat:repeat-x;
+  background-size:28px 14px;
+  background-position:left top 10px, left bottom 10px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+  animation:reelRoll var(--dur, 40s) linear infinite;
+}
+.reelWindow:hover .filmStrip{ animation-play-state:paused; }
+@keyframes reelRoll{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+.filmFrame{ margin:0; cursor:zoom-in; }
+.filmFrame img{
+  display:block;
+  height:var(--fh);
+  width:calc(var(--fh) * .8);
+  object-fit:cover;
+  border-radius:3px;
+  transition:filter .3s;
+}
+.filmFrame:hover img{ filter:brightness(1.12) saturate(1.1); }
+.filmFrame figcaption{
+  margin-top:12px;
+  font-family:Georgia, "Times New Roman", serif;
+  font-weight:700;
+  font-size:clamp(13px, 1.7vh, 17px);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:#e7c98b;
+  text-align:center;
+}
+.reelMsg{
+  margin:0;
+  padding:0 20px;
+  text-align:center;
+  font-size:clamp(17px, 2.4vh, 22px);
+  font-weight:700;
+  color:#fff;
+  text-shadow:0 3px 14px rgba(0,0,0,.5);
+}
+.reelBtns{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+.reelBtns button{ padding:12px 22px; font-size:16px; }
+.reelBack{ background:rgba(255,255,255,.9); color:#3d1279; }
+.reelAgain{ background:linear-gradient(135deg,#ff3d77,#ff9f1c); color:#fff; }
+@media(max-width:480px){
+  .reel{ --fh:min(36vh, 260px); }
+  .reelBtn{ right:12px; bottom:12px; padding:10px 14px; font-size:14px; }
+}
 
 /* ===== LIGHTBOX (home screen photos) ===== */
 .lightbox{
@@ -364,7 +865,7 @@ button:active{ transform:translateY(1px) scale(0.99); }
   display:none;
   align-items:center;
   justify-content:center;
-  z-index:1000;
+  z-index:1002;                     /* above the football reel */
 }
 .lightbox img{
   width:min(740px, 92vw);
@@ -385,13 +886,26 @@ button:active{ transform:translateY(1px) scale(0.99); }
 }
 body.celebrate { animation: shake 0.6s ease; }
 
+@media(min-height:781px){
+  .present{ transform:scale(1.3); transform-origin:50% 100%; }
+}
+/* short screens: smaller face so the cake still fits */
+@media(max-height:780px){
+  .modal .face-badge{ --d:90px; top:58px; margin-left:-45px; }
+  .modalTitle{ top:160px; font-size:clamp(20px, 4.4vw, 38px); }
+  .modalSub{ top:208px; }
+}
+
 @media(max-width:480px){
+  .showTitle{ font-size:24px; top:24px; padding-right:90px; }
+  .showSkip{ padding:8px 12px; font-size:13px; }
   h1{font-size:34px;}
   .photo{width:140px;height:140px;}
   .card{transform:none; padding:34px 18px;}
-  .modalTitle{font-size:40px;}
+  .modalTitle{font-size:clamp(18px, 6vw, 40px);}
   .modalSub{font-size:18px;}
-  .teddy,.flowers{font-size:110px;}
+  .modalSub{top:290px;}
+  .present{transform:scale(0.85); transform-origin:50% 100%;}
 }
 </style>
 </head>
@@ -399,38 +913,124 @@ body.celebrate { animation: shake 0.6s ease; }
 <body>
 
 <div class="bg-collage" id="bg"></div>
+<div class="pitchLines"></div>
 <div class="bg-wash"></div>
+<div class="bunting" id="bunting"></div>
 
 <div class="card">
-  <h1>Hey You ❤️</h1>
-  <p>I made something special for us ✨</p>
+  <div class="face-badge"><div class="face"></div><div class="party-hat"></div></div>
+  <h1>Happy bdayyy Kumaresh!! 🥳</h1>
+  <p>made u a lil surprise hehe 🎁</p>
 
   <div class="buttons" id="btnRow">
-    <button id="yesBtn" class="locked">Open ❤️</button>
-    <button id="noBtn">Not Yet 🙈</button>
+    <button id="yesBtn" class="locked">Kick off ⚽</button>
   </div>
 
-  <div class="prompt" id="prompt">Preparing your surprise… 💐</div>
+  <div class="prompt" id="prompt">happy bday coach!! 📋</div>
 </div>
 
 <!-- Gift page -->
 <div class="overlay" id="overlay">
   <div class="modal" id="modal">
     <button class="close" id="close">✕</button>
+    <button class="reelBtn" id="reelBtn">wait one more thing… 🎞️</button>
+    <div class="bunting inmodal" id="bunting3"></div>
+    <div class="face-badge"><div class="face"></div><div class="party-hat"></div></div>
 
     <div class="modalContent">
-      <h2 class="modalTitle" id="modalTitle">You & Me ❤️</h2>
-      <p class="modalSub" id="modalSub">My favorite person outside family ✨</p>
+      <h2 class="modalTitle" id="modalTitle">Happy bdayyy Kumaresh ❤️</h2>
+      <p class="modalSub" id="modalSub">to my fav coach ⚽🏒</p>
+      <img class="player" id="player" src="photos/kumaresh-cutout.webp" alt="Kumaresh">
+      <div class="playerShadow"></div>
       <div class="present" id="present">
-        <div class="bow">🎀</div>
-        <div class="lid"></div>
-        <div class="box"></div>
 
-        <div class="reveal" aria-hidden="true">
-          <div class="flowers">💐</div>
+        <div class="cake" id="cake" title="Make a wish & blow!">
+          <div class="plate"></div>
+          <div class="tier pitch">
+            <svg class="pitchSvg" viewBox="0 0 260 92" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="mow" width="40.67" height="92" patternUnits="userSpaceOnUse" x="8">
+                  <rect width="20.33" height="92" fill="#3f9b3c"/>
+                  <rect x="20.33" width="20.34" height="92" fill="#378a35"/>
+                </pattern>
+                <pattern id="net" width="2.4" height="2.4" patternUnits="userSpaceOnUse">
+                  <path d="M0 0H2.4M0 0V2.4" stroke="rgba(255,255,255,.75)" stroke-width=".5"/>
+                </pattern>
+                <filter id="grass" x="0" y="0" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="1.4 .9" numOctaves="2" seed="4" result="n"/>
+                  <feColorMatrix in="n" type="matrix" values="0 0 0 0 .05  0 0 0 0 .2  0 0 0 0 .05  0 0 0 .55 -.1"/>
+                  <feComposite in2="SourceGraphic" operator="in"/>
+                </filter>
+                <radialGradient id="light" cx="50%" cy="40%" r="65%">
+                  <stop offset="0" stop-color="#fff" stop-opacity=".10"/>
+                  <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+                </radialGradient>
+              </defs>
+              <!-- grass: mowing stripes + texture + light -->
+              <rect x="0" y="0" width="260" height="92" fill="url(#mow)"/>
+              <rect x="0" y="0" width="260" height="92" fill="#000" filter="url(#grass)"/>
+              <rect x="0" y="0" width="260" height="92" fill="url(#light)"/>
+              <!-- goals with nets -->
+              <rect x="2" y="43.5" width="6" height="11" fill="url(#net)" stroke="#fff" stroke-width="1"/>
+              <rect x="252" y="43.5" width="6" height="11" fill="url(#net)" stroke="#fff" stroke-width="1"/>
+              <!-- markings -->
+              <g fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.3">
+                <rect x="8" y="12" width="244" height="74"/>
+                <line x1="130" y1="12" x2="130" y2="86"/>
+                <circle cx="130" cy="49" r="17"/>
+                <rect x="8" y="27" width="38" height="44"/>
+                <rect x="8" y="39" width="13" height="20"/>
+                <path d="M46 32.05 A21 21 0 0 1 46 65.95"/>
+                <rect x="214" y="27" width="38" height="44"/>
+                <rect x="239" y="39" width="13" height="20"/>
+                <path d="M214 32.05 A21 21 0 0 0 214 65.95"/>
+                <path d="M11 12 A3 3 0 0 1 8 15 M249 12 A3 3 0 0 0 252 15 M8 83 A3 3 0 0 1 11 86 M252 83 A3 3 0 0 0 249 86"/>
+              </g>
+              <g fill="rgba(255,255,255,.95)">
+                <circle cx="33.6" cy="49" r="1.2"/>
+                <circle cx="226.4" cy="49" r="1.2"/>
+              </g>
+            </svg>
+            <div class="frost"></div>
+            <div class="box-l"></div>
+            <div class="box-r"></div>
+          </div>
+          <div class="tier rink">
+            <div class="frost"></div>
+            <div class="cakeText"><span class="l1">Happy Bday</span><span class="l2">Kumaresh</span><span class="l3">you're very cuteee 🥰</span></div>
+            <div class="faceoff"></div>
+          </div>
+          <div class="topper ball">⚽</div>
+          <div class="topper stick">🏒</div>
+          <div class="candles">
+            <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+            <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+            <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+            <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+            <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+          </div>
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Photo show: collage of his pics before the cake -->
+<div class="show" id="show">
+  <h2 class="showTitle">🎉 the birthday boy thru the years 🎉</h2>
+  <div class="showStage" id="showStage"></div>
+  <button class="showSkip" id="showSkip">skip ⏭</button>
+  <button class="showNext" id="showNext">ok cake time 🎂</button>
+</div>
+
+<!-- Football film reel: after the cake -->
+<div class="reel" id="reel">
+  <h2 class="reelTitle">Coach Kumaresh in action ⚽</h2>
+  <div class="reelWindow"><div class="filmStrip" id="filmStrip"></div></div>
+  <p class="reelMsg">u don't just play, u teach it too. those kids are so lucky to have u… and so am i 💖</p>
+  <div class="reelBtns">
+    <button class="reelBack" id="reelBack">🎂 back to cake</button>
+    <button class="reelAgain" id="reelAgain">↻ watch again</button>
   </div>
 </div>
 
@@ -442,26 +1042,65 @@ body.celebrate { animation: shake 0.6s ease; }
 /**
  * FILES YOU NEED IN YOUR REPO:
  * - index.html
- * - photos/img1.jpg ... img5.jpg
- * - photos/gift.jpg   <-- your NEW gift background image
+ * - photos/imgN.jpg  (listed in the photos array below)
+ * - photos/img22.jpg (his face: home card and gift page)
+ * - photos/kumaresh-cutout.webp (him kicking, cut out of img25: cake page)
  */
+// each picture only once:
+//  img22 is his face photo, img25 is the cut-out on the cake page,
+//  img7 is the same shot as img25 and img24 the same shot as img6
+// Roughly in order of his age, youngest first (the photo show plays them in
+// this order, filling the collage rows 5 / 4 / 4). Look-alike shots are spaced
+// apart so they never sit next to each other: the rocks photos (8, 13, 15),
+// the yellow #13 kit (6, 23) and the cyan AIS kit (17, 20, 21).
 const photos = [
-  "photos/img1.jpg",
-  "photos/img2.jpg",
-  "photos/img3.jpg",
-  "photos/img4.jpg",
-  "photos/img5.jpg",
-  "photos/img6.jpg",
-  "photos/img7.jpg",
+  // row 1 – school days with friends
+  "photos/img15.jpg",
+  "photos/img10.jpg",
+  "photos/img13.jpg",
+  "photos/img11.jpg",
   "photos/img8.jpg",
-  "photos/img9.jpg"
-
+  // row 2 – younger football days
+  "photos/img17.jpg",
+  "photos/img23.jpg",
+  "photos/img20.jpg",
+  "photos/img6.jpg",
+  // row 3 – most recent
+  "photos/img16.jpg",
+  "photos/img21.jpg",
+  "photos/img26.jpg",
+  "photos/img1.jpg"
 ];
+
+/* Where to keep the crop for tall photos so his face isn't cut off */
+const faceY = {            // where his face is, as a fraction of the photo's height
+  "photos/img1.jpg":  0.13,
+  "photos/img6.jpg":  0.30,
+  "photos/img23.jpg": 0.16,
+  "photos/img26.jpg": 0.57
+};
+// crop so his face sits ~40% down the frame, whatever the frame's shape
+function focusFace(img, src){
+  const fy = faceY[src];
+  if (fy === undefined) return;
+  const apply = () => {
+    const cs = getComputedStyle(img);                  // ignore any frame padding
+    const fw = img.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const fh = img.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!fw || !nw) return;
+    const dh = nh * Math.max(fw / nw, fh / nh);       // displayed height after "cover"
+    const overflow = dh - fh;
+    if (overflow <= 1) return;
+    const off = Math.max(0, Math.min(overflow, fy * dh - 0.4 * fh));
+    img.style.objectPosition = `50% ${(off / overflow * 100).toFixed(1)}%`;
+  };
+  if (img.complete) requestAnimationFrame(apply); else img.addEventListener("load", apply, { once:true });
+}
 
 const bg = document.getElementById("bg");
 const promptBox = document.getElementById("prompt");
 const yes = document.getElementById("yesBtn");
-const no = document.getElementById("noBtn");
 
 const overlay = document.getElementById("overlay");
 const present = document.getElementById("present");
@@ -478,10 +1117,11 @@ function setPrompt(msg, holdMs = 1800){
 }
 
 /* Hearts */
-function heart(x,y, big=false){
+function heart(x,y, big=false, emoji=null, party=false){
   const h = document.createElement("div");
-  h.className = "heart";
-  h.textContent = Math.random() > 0.5 ? "💖" : "💗";
+  h.className = party ? "heart party" : "heart";
+  const partyBits = ["🎈","🎈","🎈","🎉","🎊","✨","🎁","💖"];
+  h.textContent = emoji || partyBits[Math.floor(Math.random()*partyBits.length)];
   h.style.left = x + "px";
   h.style.top  = y + "px";
   h.style.fontSize = (big ? (30 + Math.random()*18) : (20 + Math.random()*14)) + "px";
@@ -490,20 +1130,23 @@ function heart(x,y, big=false){
 }
 setInterval(()=>{
   if (overlay.style.display === "flex") return;
-  heart(Math.random()*innerWidth, innerHeight+20);
-}, 180);
+  const sporty = ["⚽","⚽","🏒","🏆","🥅","📋","🎈"];
+  heart(Math.random()*innerWidth, innerHeight+20, false, sporty[Math.floor(Math.random()*sporty.length)]);
+}, 1400);
 
 /* Love notes */
 const loveNotes = [
-  "You look cute ❤️",
-  "Us✨",
-  "My favorite outside person 💖",
-  "You make me smile everyday 😌",
-  "I like you a lot 🥹",
-  "A surprise for you 🎁"
+  "Happy birthday! 🎂",
+  "You're very cuteee 🥰",
+  "Birthday boy 🥳",
+  "Make a wish ✨",
+  "Another year cuter 😌",
+  "Cake time soon 🍰",
+  "Party mode on 🎉"
 ];
 let lastNoteAt = 0;
 document.addEventListener("mousemove", (e) => {
+  return;                                       // turned off: keeps the home page calm
   if (overlay.style.display === "flex") return;
   const now = Date.now();
   if (now - lastNoteAt < 1800) return;
@@ -524,286 +1167,504 @@ function buildPhotos(){
   bg.innerHTML = "";
   photoObjs.length = 0;
 
+  // a few photos, three down each side of the card, never behind it
   const W = innerWidth, H = innerHeight;
-  const count = Math.min(60, Math.max(32, Math.floor(W * H / 35000)));
+  const cardW = Math.min(760, W * 0.94);
+  const gutter = (W - cardW) / 2;
+  if (gutter < 150) return;                     // small screens: just the card
+  const perSide = 3;
+  const size = Math.round(Math.min(gutter - 50, (H - 120) / perSide - 34, 200));
+  const list = photos.slice().sort(() => Math.random() - 0.5).slice(0, perSide * 2);
 
-  for(let i=0;i<count;i++){
+  list.forEach((src, i) => {
+    const side = i % 2, row = Math.floor(i / 2);
     const img = document.createElement("img");
-    img.src = photos[i % photos.length];
+    img.src = src;
     img.className = "photo";
+    img.onerror = () => img.remove();
+    img.style.width = img.style.height = size + "px";
+    focusFace(img, src);
 
-    const size = (Math.random() < 0.25) ? 160 : (Math.random() < 0.5 ? 180 : 200);
-    img.style.width = size + "px";
-    img.style.height = size + "px";
-
-    let x, y;
-    const centerBox = { x1: W * 0.20, x2: W * 0.80, y1: H * 0.10, y2: H * 0.75 };
-    let tries = 0;
-    do{
-      x = Math.random() * (W - size);
-      y = Math.random() * (H - size);
-      tries++;
-    } while (tries < 50 && (x > centerBox.x1 && x < centerBox.x2 && y > centerBox.y1 && y < centerBox.y2));
-
-    const speed = 0.010 + Math.random() * 0.018;
-    const angle = Math.random() * Math.PI * 2;
-    const vx = Math.cos(angle) * speed;
-    const vy = Math.sin(angle) * speed;
-
-    const rot = (Math.random() * 32 - 16);
-    img.style.setProperty("--r", rot + "deg");
-
+    const slotH = (H - 90) / perSide;
+    const x = side === 0 ? (gutter - size) / 2 : W - gutter + (gutter - size) / 2;
+    const y = 80 + slotH * row + (slotH - size - 16) / 2;
+    const rot = (side === 0 ? -1 : 1) * (3 + Math.random() * 5) * (row % 2 ? -1 : 1);
     img.style.left = x + "px";
-    img.style.top  = y + "px";
-
+    img.style.top = y + "px";
+    img.style.transform = `rotate(${rot}deg)`;
     img.addEventListener("click", () => {
       lightboxImg.src = img.src;
       lightbox.style.display = "flex";
     });
-
     bg.appendChild(img);
-    photoObjs.push({ el: img, x, y, vx, vy, size, rot });
-  }
+    photoObjs.push({ el: img, rot, phase: Math.random() * Math.PI * 2 });
+  });
 }
 
 lightbox.addEventListener("click", () => {
-  lightbox.style.display = "none";
-  lightboxImg.src = "";
+  fadeOut(lightbox, () => { lightboxImg.src = ""; });
 });
 
-let lastT = performance.now();
-function animatePhotos(t){
-  const dt = Math.min(40, t - lastT);
-  lastT = t;
-
-  const W = innerWidth, H = innerHeight;
-
-  for(const p of photoObjs){
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-
-    if (p.x <= 0) { p.x = 0; p.vx *= -1; }
-    if (p.y <= 0) { p.y = 0; p.vy *= -1; }
-    if (p.x + p.size >= W) { p.x = W - p.size; p.vx *= -1; }
-    if (p.y + p.size >= H) { p.y = H - p.size; p.vy *= -1; }
-
-    // avoid center card zone
-    const cx1 = W * 0.20, cx2 = W * 0.80, cy1 = H * 0.10, cy2 = H * 0.75;
-    if (p.x > cx1 && p.x < cx2 && p.y > cy1 && p.y < cy2){
-      p.vx += (p.x < W/2 ? -0.002 : 0.002);
-      p.vy += (p.y < H/2 ? -0.002 : 0.002);
-      const sp = Math.hypot(p.vx, p.vy);
-      const max = 0.035;
-      if (sp > max){ p.vx = (p.vx/sp)*max; p.vy = (p.vy/sp)*max; }
-    }
-
-    p.el.style.left = p.x + "px";
-    p.el.style.top  = p.y + "px";
-    p.el.style.transform = `rotate(${p.rot}deg)`;
+function animatePhotos(t){                     // gentle bob in place
+  for (const p of photoObjs){
+    const dy = Math.sin(t / 1800 + p.phase) * 6;
+    const r = p.rot + Math.sin(t / 2600 + p.phase) * 1.2;
+    p.el.style.transform = `translateY(${dy.toFixed(1)}px) rotate(${r.toFixed(2)}deg)`;
   }
-
   requestAnimationFrame(animatePhotos);
 }
 
 /* Rotating prompt */
 const rotatingPrompts = [
-  "A little surprise for you ❤️",
-  "Open this✨",
-  "Made with love 💖",
-  "You + Me 🥹",
-  "Click the surprise 🎁"
+  "happy bday coach!! 📋",
+  "it's ur birthdayyy 🎂",
+  "made this just for u 💖",
+  "let's gooo 🥳",
+  "tap kick off hehe ⚽"
 ];
-let promptIndex = 0;
+let promptIndex = 1;
 setInterval(() => {
   if (overlay.style.display === "flex") return;
   if (Date.now() < promptHoldUntil) return;
   promptBox.textContent = rotatingPrompts[promptIndex];
   promptIndex = (promptIndex + 1) % rotatingPrompts.length;
-}, 2000);
+}, 3000);
 
-/* ===== 10-second countdown for YES ===== */
+/* ===== Kick off works after 3 seconds ===== */
 let yesLocked = true;
-let countdown = 10;
-
-(function startCountdown(){
-  yes.classList.add("locked");
-  setPrompt(`Preparing surprise in ${countdown}… 💐`, 1000);
-
-  const timer = setInterval(() => {
-    countdown--;
-    if (countdown <= 0) {
-      yesLocked = false;
-      yes.classList.remove("locked");
-      setPrompt("Okay… open ❤️ 🎁", 2500);
-      clearInterval(timer);
-      return;
-    }
-    setPrompt(`Unlocking Yes in ${countdown}… ⏳`, 1000);
-  }, 1000);
-})();
-
-/* ===== No button drifts but stays visible ===== */
-const noState = { x: 0, y: 0, vx: 0.06, vy: 0.05 };
-
-function initNo(){
-  const rect = no.getBoundingClientRect();
-  noState.x = innerWidth * 0.62 - rect.width/2;
-  noState.y = innerHeight * 0.58 - rect.height/2;
-
-  const speed = 0.045 + Math.random() * 0.03;
-  const ang = Math.random() * Math.PI * 2;
-  noState.vx = Math.cos(ang) * speed;
-  noState.vy = Math.sin(ang) * speed;
-
-  placeNo();
-}
-
-function placeNo(){
-  const rect = no.getBoundingClientRect();
-  const pad = 16;
-  const maxX = innerWidth - rect.width - pad;
-  const maxY = innerHeight - rect.height - pad;
-
-  noState.x = Math.max(pad, Math.min(maxX, noState.x));
-  noState.y = Math.max(pad, Math.min(maxY, noState.y));
-
-  no.style.left = noState.x + "px";
-  no.style.top  = noState.y + "px";
-}
-
-let lastNoT = performance.now();
-function animateNo(t){
-  const dt = Math.min(40, t - lastNoT);
-  lastNoT = t;
-
-  const rect = no.getBoundingClientRect();
-  const pad = 16;
-  const maxX = innerWidth - rect.width - pad;
-  const maxY = innerHeight - rect.height - pad;
-
-  noState.x += noState.vx * dt;
-  noState.y += noState.vy * dt;
-
-  if (noState.x <= pad) { noState.x = pad; noState.vx *= -1; }
-  if (noState.y <= pad) { noState.y = pad; noState.vy *= -1; }
-  if (noState.x >= maxX) { noState.x = maxX; noState.vx *= -1; }
-  if (noState.y >= maxY) { noState.y = maxY; noState.vy *= -1; }
-
-  placeNo();
-  requestAnimationFrame(animateNo);
-}
-
-/* gentle cursor-avoid without teleport */
-document.addEventListener("mousemove", (e) => {
-  if (overlay.style.display === "flex") return;
-
-  const r = no.getBoundingClientRect();
-  const cx = r.left + r.width/2;
-  const cy = r.top + r.height/2;
-
-  const dx = cx - e.clientX;
-  const dy = cy - e.clientY;
-  const dist = Math.hypot(dx, dy);
-
-  if (dist < 160) {
-    const push = (160 - dist) / 160;
-    noState.vx += (dx / (dist || 1)) * 0.01 * push;
-    noState.vy += (dy / (dist || 1)) * 0.01 * push;
-
-    const sp = Math.hypot(noState.vx, noState.vy);
-    const max = 0.10;
-    if (sp > max) {
-      noState.vx = (noState.vx / sp) * max;
-      noState.vy = (noState.vy / sp) * max;
-    }
-  }
-});
-
-/* No click still trolls */
-let fakeNoCount = 0;
-no.addEventListener("click", () => {
-  fakeNoCount++;
-  const msgs = [
-  "Come onnn 😌",
-  "You know you want to click it ❤️",
-  "I made this for you 🥹",
-  "Okay fine… just open it 🎁"
-];
-  setPrompt(msgs[Math.min(fakeNoCount - 1, msgs.length - 1)], 2200);
-  heart(Math.random() * innerWidth, innerHeight, true);
-});
+setTimeout(() => {                             // no countdown shown: he just reads the phrases
+  yesLocked = false;
+  yes.classList.remove("locked");
+}, 3000);
 
 /* ===== Present animation ===== */
 function resetPresent(){
-  present.classList.remove("stage1","stage2","stage3","stage4");
+  present.classList.remove("stage4");
   void present.offsetWidth;
 }
 
-/* Hearts pour out from the box */
-function startHeartPour(durationMs){
-  const box = present.querySelector(".box");
-  if (!box) return;
-
-  const start = Date.now();
-  const interval = setInterval(() => {
-    const now = Date.now();
-    if (now - start > durationMs){
-      clearInterval(interval);
-      return;
-    }
-    const r = box.getBoundingClientRect();
-    const ox = r.left + r.width/2;
-    const oy = r.top + 30;
-
-    const bursts = 10 + Math.floor(Math.random()*10); // more hearts
-    for(let i=0;i<bursts;i++){
-      heart(ox + (Math.random()*170 - 85), oy + (Math.random()*45 - 10), true);
-    }
-  }, 55);
-}
+/* ===== Birthday cake ===== */
+const cake = document.getElementById("cake");
+const players = document.querySelectorAll(".player");
+const modalSub = document.getElementById("modalSub");
+let candlesOut = false;
+let presentTimers = [];
 
 function runPresentAnimation(){
+  presentTimers.forEach(clearTimeout);
   resetPresent();
-  present.classList.add("stage1");
-  setTimeout(()=>present.classList.add("stage2"),  900);
-  setTimeout(()=>startHeartPour(1600), 850);
-  setTimeout(()=>present.classList.add("stage3"),  1650);
-  setTimeout(()=>present.classList.add("stage4"),  2400);
+  candlesOut = false;
+  cake.classList.remove("out");
+  clearTimeout(reelTimer);
+  reelBtn.style.display = "none";
+  players.forEach(p => p.classList.remove("in", "cheer"));
+  modalSub.textContent = "to my fav coach ⚽🏒";
+
+  presentTimers = [                              // no gift box: the cake rises straight away
+    setTimeout(()=>present.classList.add("stage4"),  300),
+    setTimeout(()=>players.forEach(p => p.classList.add("in")),  800),
+    setTimeout(()=>{
+      if (!candlesOut) modalSub.textContent = "make a wish then tap the cake to blow 🕯️";
+    }, 1500)
+  ];
 }
 
-/* Tiny chime */
-function playChime(){
+/* Happy Birthday melody (traditional tune) */
+function playBirthdaySong(){
   try{
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const ctx = new AudioCtx();
-    const o1 = ctx.createOscillator();
-    const o2 = ctx.createOscillator();
-    const g  = ctx.createGain();
-    o1.type = "sine";
-    o2.type = "triangle";
-    o1.frequency.value = 880;
-    o2.frequency.value = 1320;
-    g.gain.value = 0.0001;
-    o1.connect(g); o2.connect(g); g.connect(ctx.destination);
-    const t = ctx.currentTime;
-    g.gain.exponentialRampToValueAtTime(0.12, t + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-    o1.start(t); o2.start(t + 0.02);
-    o1.stop(t + 0.38); o2.stop(t + 0.38);
-    setTimeout(()=>ctx.close(), 500);
+    const N = { G4:392, A4:440, B4:494, C5:523, D5:587, E5:659, F5:698, G5:784 };
+    const song = [
+      ["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],
+      ["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
+      ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",2],
+      ["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]
+    ];
+    const beat = 0.32;
+    let t = ctx.currentTime + 0.05;
+    for (const [note, len] of song){
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.value = N[note];
+      o.connect(g); g.connect(ctx.destination);
+      const d = len * beat;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.95);
+      o.start(t); o.stop(t + d);
+      t += d;
+    }
+    setTimeout(()=>ctx.close(), (t - ctx.currentTime + 0.5) * 1000);
   }catch(err){}
 }
 
+function blowOutCandles(){
+  if (candlesOut) return;
+  candlesOut = true;
+  cake.classList.add("out");
+  players.forEach(p => { p.classList.remove("in"); p.classList.add("cheer"); });
+  modalSub.textContent = "yayyy 🎉 hope all ur wishes come true coach ⚽🏒💖";
+  playBirthdaySong();
+  clearTimeout(reelTimer);
+  reelTimer = setTimeout(() => { reelBtn.style.display = "block"; }, 3500);
+
+  const r = cake.getBoundingClientRect();
+  const cx = r.left + r.width/2;
+  const cy = r.top + 40;
+  const party = ["🎉","🎊","⚽","🏒","🎂","💖","🥳"];
+  for(let i=0;i<90;i++){
+    setTimeout(()=>heart(
+      cx + (Math.random()*innerWidth*0.8 - innerWidth*0.4),
+      cy + (Math.random()*260 - 60),
+      true,
+      party[Math.floor(Math.random()*party.length)],
+      true
+    ), i*22);
+  }
+}
+cake.addEventListener("click", blowOutCandles);
+
+/* fade a page out, then hide it */
+function fadeOut(el, then){
+  el.classList.add("fadingOut");
+  setTimeout(() => {
+    el.classList.remove("fadingOut");
+    el.style.display = "none";
+    el.classList.remove("on");
+    if (then) then();
+  }, 500);
+}
+function fadeInOverlay(){
+  overlay.classList.remove("fadeIn");
+  void overlay.offsetWidth;
+  overlay.classList.add("fadeIn");
+  overlay.style.display = "flex";
+}
+
+/* ===== Football film reel (after the cake) ===== */
+// photos/footballN.jpg are his football pics, black bars trimmed off
+const reelPhotos = [
+  { src:"photos/football1.jpg", caption:"Warm-up drills",   pos:"50% 30%" },
+  { src:"photos/football3.jpg", caption:"No. 13",           pos:"50% 8%" },
+  { src:"photos/football5.jpg", caption:"Lesson: shooting", pos:"35% 50%" },
+  { src:"photos/football2.jpg", caption:"Leads by example", pos:"45% 55%" },
+  { src:"photos/football4.jpg", caption:"Eyes on the ball", pos:"50% 50%" }
+];
+const reel = document.getElementById("reel");
+const filmStrip = document.getElementById("filmStrip");
+const reelBtn = document.getElementById("reelBtn");
+let reelTimer = null;
+
+function buildReel(){
+  filmStrip.innerHTML = "";
+  // the set twice, so the strip can roll round forever without a gap
+  for (const p of [...reelPhotos, ...reelPhotos]){
+    const fig = document.createElement("figure");
+    fig.className = "filmFrame";
+    const img = document.createElement("img");
+    img.src = p.src;
+    img.alt = p.caption;
+    img.style.objectPosition = p.pos;
+    const cap = document.createElement("figcaption");
+    cap.textContent = p.caption;
+    fig.append(img, cap);
+    fig.addEventListener("click", () => {
+      lightboxImg.src = p.src;
+      lightbox.style.display = "flex";
+    });
+    filmStrip.appendChild(fig);
+  }
+  filmStrip.style.setProperty("--dur", reelPhotos.length * 7 + "s");
+}
+function openReel(){
+  buildReel();
+  reel.style.display = "";
+  reel.classList.add("on");                    // fades in over the cake page…
+  setTimeout(() => { overlay.style.display = "none"; }, 750);   // …which hides once covered
+}
+reelBtn.addEventListener("click", openReel);
+document.getElementById("reelBack").addEventListener("click", () => {
+  overlay.classList.remove("fadeIn");
+  overlay.style.display = "flex";              // cake page sits ready underneath…
+  fadeOut(reel);                               // …while the reel fades away
+});
+document.getElementById("reelAgain").addEventListener("click", () => location.reload());
+
 /* YES click */
+/* ===== Background music for the photo show: stadium game-day =====
+   Put a song named music.mp3 next to index.html to use it instead.
+   Otherwise an original arena track is synthesised in the browser:
+   referee whistle -> crowd + arena organ + stadium drums */
+const showMusic = (() => {
+  let file = null, ctx = null, master = null, timer = null, crowd = null;
+  let step = 0, nextTime = 0;
+  const bpm = 128, eighth = 60 / bpm / 2;
+  const f = m => 440 * Math.pow(2, (m - 69) / 12);
+  // D – G – A – D, arena organ riff (original), one entry per eighth note
+  const chords = [[62,66,69],[62,67,71],[64,69,73],[62,66,69]];
+  const bass   = [38, 43, 45, 38];
+  const riff = [
+    62,66,69,74, null,69,74,null,
+    71,null,67,71, 74,null,71,null,
+    69,73,76,null, 73,76,81,null,
+    78,null,74,null, 69,null,74,null
+  ];
+  let noiseBuf = null;
+  function getNoise(){
+    if (noiseBuf) return noiseBuf;
+    const len = ctx.sampleRate * 2;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    let b = 0;
+    for (let i = 0; i < len; i++){ b = 0.97 * b + 0.03 * (Math.random() * 2 - 1); d[i] = b * 6; } // warm "crowd" noise
+    return noiseBuf;
+  }
+  function organ(freq, t, dur, vol){             // drawbar-style organ: stacked harmonics
+    const g = ctx.createGain();
+    g.connect(master);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.setValueAtTime(vol, t + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    [[1, 1], [2, .5], [3, .32], [4, .22], [6, .1]].forEach(([h, a]) => {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = "sine"; o.frequency.value = freq * h; og.gain.value = a;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.05);
+    });
+  }
+  function tone(freq, t, dur, type, vol){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    o.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noiseHit(t, dur, vol, type, freq, q){
+    const src = ctx.createBufferSource(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = getNoise(); flt.type = type; flt.frequency.value = freq; if (q) flt.Q.value = q;
+    src.connect(flt); flt.connect(g); g.connect(master);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.start(t, Math.random()); src.stop(t + dur + 0.05);
+  }
+  function kick(t){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+    g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.32);
+  }
+  function stadiumClap(t){                       // many hands = a few slightly offset bursts
+    for (let k = 0; k < 4; k++) noiseHit(t + k * 0.008, 0.16, 0.35, "bandpass", 1100 + k * 250, 1.2);
+  }
+  function cheer(t, dur, vol){                   // crowd roar swelling up and down
+    const src = ctx.createBufferSource(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = getNoise(); src.loop = true;
+    flt.type = "bandpass"; flt.Q.value = 0.6;
+    flt.frequency.setValueAtTime(500, t); flt.frequency.linearRampToValueAtTime(1500, t + dur * 0.4);
+    src.connect(flt); flt.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.start(t); src.stop(t + dur + 0.1);
+  }
+  function whistle(t){                           // referee's whistle: two short trills
+    [[0, 0.22], [0.32, 0.55]].forEach(([s0, len]) => {
+      const o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 3000;
+      lfo.frequency.value = 38; lg.gain.value = 180;              // the pea's rattle
+      lfo.connect(lg); lg.connect(o.frequency);
+      o.connect(g); g.connect(master);
+      g.gain.setValueAtTime(0.0001, t + s0);
+      g.gain.exponentialRampToValueAtTime(0.12, t + s0 + 0.02);
+      g.gain.setValueAtTime(0.12, t + s0 + len - 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + s0 + len);
+      o.start(t + s0); lfo.start(t + s0); o.stop(t + s0 + len + 0.05); lfo.stop(t + s0 + len + 0.05);
+    });
+  }
+  function startCrowd(){                         // constant stadium murmur
+    const src = ctx.createBufferSource(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    src.buffer = getNoise(); src.loop = true;
+    flt.type = "bandpass"; flt.frequency.value = 700; flt.Q.value = 0.5;
+    g.gain.value = 0.05;
+    lfo.frequency.value = 0.15; lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain);
+    src.connect(flt); flt.connect(g); g.connect(master);
+    src.start(); lfo.start();
+    crowd = [src, lfo];
+  }
+  function schedule(){
+    while (nextTime < ctx.currentTime + 0.25){
+      const bar = Math.floor(step / 8) % 4, e = step % 8, t = nextTime;
+      const ch = chords[bar];
+      if (e === 0) ch.forEach(n => organ(f(n - 12), t, eighth * 7.6, 0.035));         // held organ chord
+      const m = riff[(step % 32)];
+      if (m) organ(f(m), t, eighth * 0.85, 0.07);                                    // organ riff
+      if (e % 2 === 0) tone(f(bass[bar]), t, eighth * 1.7, "triangle", 0.3);         // bass
+      if (e % 2 === 0) kick(t);                                                      // four on the floor
+      if (e === 2 || e === 6) stadiumClap(t);                                        // claps on 2 & 4
+      if (e % 2 === 1) noiseHit(t, 0.035, 0.08, "highpass", 8000);                   // hi-hat
+      if (step % 64 === 56) cheer(t, eighth * 12, 0.25);                             // crowd cheer every 8 bars
+      step++; nextTime += eighth;
+    }
+  }
+  function startSynth(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain();
+    const comp = ctx.createDynamicsCompressor();
+    master.connect(comp); comp.connect(ctx.destination);
+    master.gain.value = 0.55;
+    startCrowd();
+    whistle(ctx.currentTime + 0.1);                                                  // kick-off!
+    step = 0; nextTime = ctx.currentTime + 1.0;
+    schedule();
+    timer = setInterval(schedule, 50);
+  }
+  return {
+    start(){
+      this.stop(true);
+      file = new Audio("music.mp3");
+      file.loop = true;
+      file.volume = 0.7;
+      file.play().catch(() => { file = null; startSynth(); });
+    },
+    stop(now){
+      if (file){
+        const a = file; file = null;
+        if (now){ a.pause(); return; }
+        const fade = setInterval(() => {
+          a.volume = Math.max(0, a.volume - 0.07);
+          if (a.volume <= 0.01){ clearInterval(fade); a.pause(); }
+        }, 80);
+      }
+      if (ctx){
+        const c = ctx, m = master, tm = timer;
+        ctx = null; timer = null; crowd = null; noiseBuf = null;
+        clearInterval(tm);
+        try{ m.gain.cancelScheduledValues(c.currentTime);
+             m.gain.setValueAtTime(m.gain.value, c.currentTime);
+             m.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + (now ? 0.05 : 1.2)); }catch(e){}
+        setTimeout(() => c.close(), now ? 100 : 1400);
+      }
+    }
+  };
+})();
+
+/* ===== Photo show: every pic pops up big, then flies into a collage ===== */
+const show = document.getElementById("show");
+const showStage = document.getElementById("showStage");
+const showNext = document.getElementById("showNext");
+const showSkip = document.getElementById("showSkip");
+let showTimers = [];
+let showing = false;
+
+// load every photo up front so the show never stutters while one decodes
+photos.forEach(src => { const im = new Image(); im.src = src; if (im.decode) im.decode().catch(() => {}); });
+
+function startShow(){
+  if (showing) return;
+  showing = true;
+  showMusic.start();
+  setPrompt("happy birthdayyy 🎂", 2500);
+  showStage.innerHTML = "";
+  showNext.style.display = "none";
+  show.classList.remove("leaving");
+  show.classList.remove("entering");
+  void show.offsetWidth;
+  show.classList.add("entering");
+  show.style.display = "block";
+  showTimers.forEach(clearTimeout);
+  showTimers = [];
+
+  const W = document.documentElement.clientWidth, H = innerHeight;
+  const top = 86, bottom = 100;              // room for title and button
+  const areaH = H - top - bottom;
+  const list = photos.slice();                 // in age order, youngest first
+  const n = list.length;
+  // always three rows, photos shared out evenly (e.g. 13 -> 5, 4, 4)
+  const rows = 3;
+  const perRow = [0, 1, 2].map(r => Math.floor(n / rows) + (r < n % rows ? 1 : 0));
+  const rowStart = [0, perRow[0], perRow[0] + perRow[1]];
+  const cols = perRow[0];
+  const cellW = W / cols, cellH = areaH / rows;
+  // neat grid: every photo fills its cell, small even gaps
+  const gap = Math.max(8, Math.min(14, W / 110));
+  const picW = cellW - gap;
+  const picH = cellH - gap;
+  const big = Math.min(W * 0.6 / picW, H * 0.62 / picH);   // size while in the spotlight
+  const step = 1800;                                       // time between photos (ms)
+  const dur = 3000;                                        // one photo's full move (ms)
+
+  list.forEach((src, i) => {
+    const r = i < rowStart[1] ? 0 : i < rowStart[2] ? 1 : 2;
+    const c = i - rowStart[r];
+    const inRow = perRow[r];                               // centre the shorter rows
+    const cx = cellW * (c + 0.5 + (cols - inRow) / 2);
+    const cy = top + cellH * (r + 0.5);
+
+    const card = document.createElement("div");
+    card.className = "showPic";
+    const pad = Math.max(5, Math.round(picH * 0.045));
+    card.style.padding = `${pad}px ${pad}px ${Math.round(pad * 3.2)}px`;   // deeper bottom edge
+    const tilt = (i % 2 ? 1 : -1) * (0.8 + Math.random() * 1.6);
+    card.style.width = picW + "px";
+    card.style.height = picH + "px";
+    card.style.left = (cx - picW / 2) + "px";
+    card.style.top = (cy - picH / 2) + "px";
+    card.style.zIndex = i + 1;
+    const img = document.createElement("img");
+    img.src = src;
+    img.decoding = "async";
+    img.onerror = () => card.remove();
+    card.append(img);
+    showStage.appendChild(card);
+    focusFace(img, src);
+
+    const dx = W / 2 - cx, dy = H / 2 - cy;
+    const at = (sc) => `translate3d(${dx}px,${dy}px,0) scale(${sc})`;
+    showTimers.push(setTimeout(() => {
+      card.animate([
+        { opacity:0, transform:at(big * 0.9) },
+        { opacity:1, transform:at(big),        offset:0.18 },
+        { opacity:1, transform:at(big * 1.03), offset:0.56 },   // slow zoom while in the spotlight
+        { opacity:1, transform:`translate3d(0,0,0) scale(1) rotate(${tilt}deg)` }
+      ], { duration:dur, easing:"cubic-bezier(.4,0,.2,1)", fill:"forwards" });
+    }, i * step));
+  });
+
+  showTimers.push(setTimeout(() => {
+    showNext.style.display = "block";
+  }, (n - 1) * step + dur + 200));
+}
+
+function endShow(){
+  if (!showing || show.classList.contains("leaving")) return;
+  showTimers.forEach(clearTimeout);
+  showTimers = [];
+  showMusic.stop();
+  show.classList.add("leaving");               // collage fades out…
+  setTimeout(() => {
+    show.style.display = "none";
+    show.classList.remove("leaving");
+    showStage.innerHTML = "";
+    showing = false;
+    fadeInOverlay();                           // …and the cake page fades in
+    triggerYes();
+  }, 700);
+}
+showNext.addEventListener("click", endShow);
+showSkip.addEventListener("click", endShow);
+
 function triggerYes(){
-  setPrompt("I like you ❤️", 2500);
+  setPrompt("happy birthdayyy 🎂", 2500);
   overlay.style.display = "flex";
 
   runPresentAnimation();
-  playChime();
 
-  document.body.classList.add("celebrate");
-  setTimeout(()=>document.body.classList.remove("celebrate"), 600);
 
   const cx = innerWidth / 2;
   const cy = innerHeight / 2;
@@ -813,11 +1674,8 @@ function triggerYes(){
 }
 
 yes.addEventListener("click", (e)=> {
-  if (yesLocked) {
-    e.preventDefault();
-    setPrompt(`Almost ready 💖 ${countdown}s left…`, 1200);    return;
-  }
-  triggerYes();
+  if (yesLocked) return;                       // quietly wait out the 3-second warm-up
+  startShow();
 });
 
 /* typing yes triggers */
@@ -827,27 +1685,45 @@ document.addEventListener("keydown", (e) => {
   if (e.key.length === 1) {
     keyBuffer += e.key.toLowerCase();
     keyBuffer = keyBuffer.slice(-6);
-    if (!yesLocked && keyBuffer.includes("yes")) {
-      triggerYes();
+    if (!yesLocked && !showing && keyBuffer.includes("yes")) {
+      startShow();
       keyBuffer = "";
     }
   }
 });
 
 /* close modal */
-close.addEventListener("click", ()=> overlay.style.display = "none");
-overlay.addEventListener("click", (e)=> { if(e.target === overlay) overlay.style.display = "none"; });
+close.addEventListener("click", ()=> fadeOut(overlay));
+overlay.addEventListener("click", (e)=> { if(e.target === overlay) fadeOut(overlay); });
+
+/* bunting flags */
+function buildBunting(){
+  const colors = ["#ff3d77","#ffd23f","#3ee0c8","#7b5cff","#ff9f1c","#7aa8ff"];
+  for (const id of ["bunting","bunting3"]){
+    const el = document.getElementById(id);
+    const w = el.offsetParent ? el.clientWidth : (id === "bunting3" ? 920 : innerWidth);
+    const n = Math.max(8, Math.floor((w || innerWidth) / 56));
+    el.innerHTML = "";
+    for (let i=0;i<n;i++){
+      const f = document.createElement("div");
+      f.className = "flag";
+      f.style.background = colors[(i + (id === "bunting2" ? 3 : 0)) % colors.length];
+      f.style.animationDelay = (-Math.random()*3) + "s";
+      el.appendChild(f);
+    }
+  }
+}
 
 /* init */
+if (document.fonts) document.fonts.load('700 20px "Dancing Script"').catch(()=>{});
+buildBunting();
 buildPhotos();
 requestAnimationFrame(animatePhotos);
 
-initNo();
-requestAnimationFrame(animateNo);
 
 addEventListener("resize", () => {
+  buildBunting();
   buildPhotos();
-  initNo();
 });
 </script>
 

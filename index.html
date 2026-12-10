@@ -121,7 +121,7 @@ body{
   z-index:2;
   width:min(760px,94vw);
   margin:auto;
-  margin-top:10vh;
+  margin-top:max(70px, calc(50vh - 250px));   /* roughly centred on any screen */
   background:#fff;
   border-radius:24px;
   padding:40px 34px 34px;
@@ -903,15 +903,26 @@ body.celebrate { animation: shake 0.6s ease; }
 }
 
 @media(max-width:480px){
-  .showTitle{ font-size:24px; top:24px; padding-right:90px; }
   .showSkip{ padding:8px 12px; font-size:13px; }
   h1{font-size:34px;}
   .photo{width:140px;height:140px;}
   .card{transform:none; padding:34px 18px;}
+  .player{ height:130px; right:-4px; bottom:14px; }
+  .playerShadow{ width:90px; right:6px; }
+  .reelBtn{ left:0; right:0; margin:0 auto; width:max-content; bottom:auto; top:14px; }
   .modalTitle{font-size:clamp(18px, 6vw, 40px);}
   .modalSub{font-size:18px;}
   .modalSub{top:290px;}
-  .present{transform:scale(0.85); transform-origin:50% 100%;}
+  .present{transform:scale(0.9); transform-origin:50% 100%;}
+  button{ -webkit-tap-highlight-color:transparent; }
+}
+@media(max-width:600px){
+  .showTitle{ font-size:21px; top:20px; padding:0 16px; line-height:1.25; }
+  .showSkip{ top:auto; bottom:30px; right:14px; }
+}
+/* phones: use the real visible height (address bar aside) */
+@supports (height:100dvh){
+  .modal{ height:min(720px, 92dvh); }
 }
 </style>
 </head>
@@ -925,7 +936,7 @@ body.celebrate { animation: shake 0.6s ease; }
 
 <div class="card">
   <div class="face-badge"><div class="face"></div><div class="party-hat"></div></div>
-  <h1>Happy bdayyy Kumaresh!! 🥳</h1>
+  <h1>Happy bdayyy Kumaresh!!</h1>
   <p>made u a lil surprise hehe 🎁</p>
 
   <div class="buttons" id="btnRow">
@@ -1279,7 +1290,9 @@ function runPresentAnimation(){
 function playBirthdaySong(){
   try{
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    try{ if (navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
     const ctx = new AudioCtx();
+    if (ctx.state === "suspended") ctx.resume();
     const N = { G4:392, A4:440, B4:494, C5:523, D5:587, E5:659, F5:698, G5:784 };
     const song = [
       ["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],
@@ -1400,8 +1413,7 @@ document.getElementById("reelAgain").addEventListener("click", () => location.re
 
 /* YES click */
 /* ===== Background music for the photo show: stadium game-day =====
-   Put a song named music.mp3 next to index.html to use it instead.
-   Otherwise an original arena track is synthesised in the browser:
+   An original arena track, synthesised in the browser:
    referee whistle -> crowd + arena organ + stadium drums */
 const showMusic = (() => {
   let file = null, ctx = null, master = null, timer = null, crowd = null;
@@ -1519,7 +1531,10 @@ const showMusic = (() => {
   function startSynth(){
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
+    // iPhones: play even when the ring/silent switch is on silent
+    try{ if (navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
     ctx = new AC();
+    if (ctx.state === "suspended") ctx.resume();
     master = ctx.createGain();
     const comp = ctx.createDynamicsCompressor();
     master.connect(comp); comp.connect(ctx.destination);
@@ -1533,10 +1548,7 @@ const showMusic = (() => {
   return {
     start(){
       this.stop(true);
-      file = new Audio("music.mp3");
-      file.loop = true;
-      file.volume = 0.7;
-      file.play().catch(() => { file = null; startSynth(); });
+      startSynth();               // must start inside the tap, or phones keep it silent
     },
     stop(now){
       if (file){
@@ -1587,26 +1599,35 @@ function startShow(){
   showTimers = [];
 
   const W = document.documentElement.clientWidth, H = innerHeight;
-  const top = 86, bottom = 100;              // room for title and button
+  const narrow = W < 600;
+  const top = narrow ? 96 : 86, bottom = narrow ? 90 : 100;   // room for title and button
   const areaH = H - top - bottom;
   const list = photos.slice();                 // in age order, youngest first
   const n = list.length;
-  // always three rows, photos shared out evenly (e.g. 13 -> 5, 4, 4)
-  const rows = 3;
-  const perRow = [0, 1, 2].map(r => Math.floor(n / rows) + (r < n % rows ? 1 : 0));
-  const rowStart = [0, perRow[0], perRow[0] + perRow[1]];
-  const cols = perRow[0];
+  // pick the grid that gives the biggest photos on this screen
+  // (wide screen 13 -> 5,4,4; phone 13 -> 3,3,3,2,2)
+  let cols = 1, bestSize = 0;
+  for (let c = 1; c <= n; c++){
+    const r = Math.ceil(n / c);
+    const size = Math.min(W / c, (areaH / r) * 1.25);   // photos look best a bit wider than tall
+    if (size > bestSize){ bestSize = size; cols = c; }
+  }
+  const rows = Math.ceil(n / cols);
+  const perRow = Array.from({ length: rows }, (_, r) => Math.floor(n / rows) + (r < n % rows ? 1 : 0));
+  const rowStart = perRow.map((_, r) => perRow.slice(0, r).reduce((a, b) => a + b, 0));
+  cols = perRow[0];
   const cellW = W / cols, cellH = areaH / rows;
   // neat grid: every photo fills its cell, small even gaps
   const gap = Math.max(8, Math.min(14, W / 110));
   const picW = cellW - gap;
   const picH = cellH - gap;
-  const big = Math.min(W * 0.6 / picW, H * 0.62 / picH);   // size while in the spotlight
+  const big = Math.min(W * (narrow ? 0.88 : 0.6) / picW, H * 0.62 / picH);   // size while in the spotlight
   const step = 1800;                                       // time between photos (ms)
   const dur = 3000;                                        // one photo's full move (ms)
 
   list.forEach((src, i) => {
-    const r = i < rowStart[1] ? 0 : i < rowStart[2] ? 1 : 2;
+    let r = 0;
+    while (r + 1 < rows && i >= rowStart[r + 1]) r++;
     const c = i - rowStart[r];
     const inRow = perRow[r];                               // centre the shorter rows
     const cx = cellW * (c + 0.5 + (cols - inRow) / 2);
